@@ -69,7 +69,6 @@ if (!$invalidCsrf && (1 === (int) filter_input(INPUT_POST, 'btn_save') || 1 === 
             $job->internal_name = (string) $form['internal_name'];
             $job->contact = new Contact($form['contact_id']);
             if ((bool) rex_config::get('jobs', 'use_hr4you')) {
-                $job->hr4you_lead_in = (string) $form['hr4you_lead_in'];
                 $job->hr4you_url_application_form = (string) $form['hr4you_url_application_form'];
             }
             $job->salary_currency = (string) $form['salary_currency'];
@@ -82,6 +81,7 @@ if (!$invalidCsrf && (1 === (int) filter_input(INPUT_POST, 'btn_save') || 1 === 
         }
         $job->name = (string) $form['lang'][$rex_clang->getId()]['name'];
         $job->prolog = (string) $form['lang'][$rex_clang->getId()]['prolog'];
+        $job->summary = (string) $form['lang'][$rex_clang->getId()]['summary'];
         $job->tasks_heading = (string) $form['lang'][$rex_clang->getId()]['tasks_heading'];
         $job->tasks_text = (string) $form['lang'][$rex_clang->getId()]['tasks_text'];
         $job->profile_heading = (string) $form['lang'][$rex_clang->getId()]['profile_heading'];
@@ -237,7 +237,6 @@ if ('edit' === $func || 'clone' === $func || 'add' === $func) {
                     <div class="panel-body-wrapper slide">
                         <?php
                             BackendHelper::form_input('jobs_hr4you_import_job_id', 'form[hr4you_job_id]', $job->hr4you_job_id, false, true, 'number');
-                            BackendHelper::form_input('jobs_hr4you_import_lead_in', 'form[hr4you_lead_in]', $job->hr4you_lead_in, false, $readonly);
                             BackendHelper::form_input('jobs_hr4you_url_application_form', 'form[hr4you_url_application_form]', $job->hr4you_url_application_form, false, $readonly);
                         ?>
                     </div>
@@ -276,12 +275,12 @@ if ('edit' === $func || 'clone' === $func || 'add' === $func) {
 							</script>
 							<div id="details_clang_<?= $rex_clang->getId() ?>">
 								<?php
-                                    BackendHelper::form_textarea('jobs_prolog', 'form[lang]['. $rex_clang->getId() .'][prolog]', $job->prolog, 5, false, $readonly_lang, true);
                                     BackendHelper::form_input('d2u_helper_name', 'form[lang]['. $rex_clang->getId() .'][name]', $job->name, false, $readonly_lang);
                                     echo '<p class="rex-note">'. rex_i18n::msg('d2u_helper_seo_hint_meta_title') .'</p>';
+                                    BackendHelper::form_textarea('jobs_summary', 'form[lang]['. $rex_clang->getId() .'][summary]', $job->summary, 5, false, $readonly_lang, true, null, rex_i18n::msg('d2u_helper_seo_hint_meta_description'));
+                                    BackendHelper::form_textarea('jobs_prolog', 'form[lang]['. $rex_clang->getId() .'][prolog]', $job->prolog, 5, false, $readonly_lang, true);
                                     BackendHelper::form_input('jobs_tasks_heading', 'form[lang]['. $rex_clang->getId() .'][tasks_heading]', $job->tasks_heading, false, $readonly_lang);
                                     BackendHelper::form_textarea('jobs_tasks_text', 'form[lang]['. $rex_clang->getId() .'][tasks_text]', $job->tasks_text, 5, false, $readonly_lang, true);
-                                    echo '<p class="rex-note">'. rex_i18n::msg('d2u_helper_seo_hint_meta_description') .'</p>';
                                     BackendHelper::form_input('jobs_profile_heading', 'form[lang]['. $rex_clang->getId() .'][profile_heading]', $job->profile_heading, false, $readonly_lang);
                                     BackendHelper::form_textarea('jobs_profile_text', 'form[lang]['. $rex_clang->getId() .'][profile_text]', $job->profile_text, 5, false, $readonly_lang, true);
                                     BackendHelper::form_input('jobs_offer_heading', 'form[lang]['. $rex_clang->getId() .'][offer_heading]', $job->offer_heading, false, $readonly_lang);

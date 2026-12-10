@@ -217,7 +217,7 @@ class Hr4youImport
 
             $job->city = $xml_job->jobWorkplace->__toString();
             $job->date = $xml_job->jobPublishingDateFrom->__toString();
-            $job->hr4you_lead_in = $xml_job->jobSummary->__toString();
+            $job->summary = $xml_job->jobSummary->__toString();
             $job->hr4you_url_application_form = $xml_job->applicationForm->__toString();
             $job->salary_currency = $xml_job->salaryCurrency->__toString();
             $job->salary_min = (int) $xml_job->salaryMin->__toString();

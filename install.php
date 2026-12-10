@@ -24,6 +24,13 @@
     ->ensureColumn(new \rex_sql_column('salary_unit_text', 'VARCHAR(20)', true))
     ->ensureColumn(new \rex_sql_column('work_hours', 'INT(11)', true, '0'))
     ->ensure();
+
+// Rename legacy HR4You lead-in column to the editable summary column, keeping existing data.
+$jobs_lang_table = \rex_sql_table::get(\rex::getTable('jobs_jobs_lang'));
+if ($jobs_lang_table->hasColumn('hr4you_lead_in') && !$jobs_lang_table->hasColumn('summary')) {
+    $jobs_lang_table->renameColumn('hr4you_lead_in', 'summary')->alter();
+}
+
 \rex_sql_table::get(\rex::getTable('jobs_jobs_lang'))
     ->ensureColumn(new rex_sql_column('job_id', 'INT(11) unsigned', false, null, 'auto_increment'))
     ->ensureColumn(new \rex_sql_column('clang_id', 'INT(11)', false, '1'))
@@ -37,7 +44,7 @@
     ->ensureColumn(new \rex_sql_column('offer_heading', 'VARCHAR(191)', true, null))
     ->ensureColumn(new \rex_sql_column('offer_text', 'TEXT', true, null))
     ->ensureColumn(new \rex_sql_column('translation_needs_update', 'VARCHAR(7)', true, 'no'))
-    ->ensureColumn(new \rex_sql_column('hr4you_lead_in', 'VARCHAR(191)'))
+    ->ensureColumn(new \rex_sql_column('summary', 'TEXT', true, null))
     ->ensureColumn(new \rex_sql_column('updatedate', 'DATETIME'))
     ->ensureColumn(new \rex_sql_column('updateuser', 'VARCHAR(191)'))
     ->ensure();
@@ -71,7 +78,7 @@ $sql = rex_sql::factory();
 
 // Create views for url addon
 $sql->setQuery('CREATE OR REPLACE VIEW '. rex::getTablePrefix() .'jobs_url_jobs AS
-	SELECT lang.job_id, lang.clang_id, lang.name, lang.name AS seo_title, TRIM(ExtractValue(lang.tasks_text, "//text()")) AS seo_description, jobs.picture, SUBSTRING(SUBSTRING_INDEX(category_ids, "|", 2), 2) AS category_id, lang.updatedate
+	SELECT lang.job_id, lang.clang_id, lang.name, lang.name AS seo_title, TRIM(ExtractValue(COALESCE(NULLIF(lang.summary, ""), lang.tasks_text), "//text()")) AS seo_description, jobs.picture, SUBSTRING(SUBSTRING_INDEX(category_ids, "|", 2), 2) AS category_id, lang.updatedate
 	FROM '. rex::getTablePrefix() .'jobs_jobs_lang AS lang
 	LEFT JOIN '. rex::getTablePrefix() .'jobs_jobs AS jobs ON lang.job_id = jobs.job_id
 	LEFT JOIN '. rex::getTablePrefix() .'jobs_categories_lang AS categories ON category_id = categories.category_id AND lang.clang_id = categories.clang_id

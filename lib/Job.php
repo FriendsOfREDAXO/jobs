@@ -70,8 +70,8 @@ class Job implements \TobiasKrais\D2UHelper\ITranslationHelper, \TobiasKrais\D2U
     /** @var int HR4YOU job ID */
     public int $hr4you_job_id = 0;
 
-    /** @var string HR4YOU introduction / lead-in test */
-    public string $hr4you_lead_in = '';
+    /** @var string Short summary / teaser text (HTML). Replaces the former HR4You lead-in. */
+    public string $summary = '';
 
     /** @var string HR4YOU application form URL */
     public string $hr4you_url_application_form = '';
@@ -154,6 +154,7 @@ class Job implements \TobiasKrais\D2UHelper\ITranslationHelper, \TobiasKrais\D2U
                 $this->name = stripslashes((string) $result->getValue('name'));
 
                 $this->prolog = stripslashes((string) $result->getValue('prolog'));
+                $this->summary = stripslashes((string) $result->getValue('summary'));
                 $this->tasks_heading = stripslashes((string) $result->getValue('tasks_heading'));
                 $this->tasks_text = stripslashes((string) $result->getValue('tasks_text'));
                 $this->profile_heading = stripslashes((string) $result->getValue('profile_heading'));
@@ -164,7 +165,6 @@ class Job implements \TobiasKrais\D2UHelper\ITranslationHelper, \TobiasKrais\D2U
                 $this->type = (string) $result->getValue('type');
 
                 $this->hr4you_job_id = $result->getValue('hr4you_job_id') > 0 ? (int) $result->getValue('hr4you_job_id') : 0;
-                $this->hr4you_lead_in = (string) $result->getValue('hr4you_lead_in');
                 $this->hr4you_url_application_form = (string) $result->getValue('hr4you_url_application_form');
                 $this->salary_currency = (string) $result->getValue('salary_currency');
                 $this->salary_min = (int) $result->getValue('salary_min');
@@ -490,7 +490,7 @@ class Job implements \TobiasKrais\D2UHelper\ITranslationHelper, \TobiasKrais\D2U
                 .'"@context" : "https://schema.org/",'. PHP_EOL
                 .'"@type" : "JobPosting",'. PHP_EOL
                 .'"title" : '. json_encode($this->name, JSON_UNESCAPED_UNICODE) .','. PHP_EOL
-                .'"description" : '. json_encode(strip_tags($this->tasks_text, '<p><a><b><strong>'), JSON_UNESCAPED_UNICODE) .','. PHP_EOL
+                .'"description" : '. json_encode(strip_tags('' !== $this->summary ? $this->summary : $this->tasks_text, '<p><a><b><strong>'), JSON_UNESCAPED_UNICODE) .','. PHP_EOL
                 .'"datePosted" : "'. $this->date .'",'. PHP_EOL
 //				.'"validThrough" : "'. date( "Y-m-d", strtotime( $this->date. " +2 month" ) ) .'T00:00",'. PHP_EOL
                 .'"employmentType" : "'. ($this->type ?? 'FULL_TIME') .'",'. PHP_EOL
@@ -657,6 +657,7 @@ class Job implements \TobiasKrais\D2UHelper\ITranslationHelper, \TobiasKrais\D2U
             $translated = \TobiasKrais\D2UHelper\AiTranslationHelper::translateFields([
                 'name' => ['value' => $source->name, 'html' => false],
                 'prolog' => ['value' => $source->prolog, 'html' => true],
+                'summary' => ['value' => $source->summary, 'html' => true],
                 'tasks_heading' => ['value' => $source->tasks_heading, 'html' => false],
                 'tasks_text' => ['value' => $source->tasks_text, 'html' => true],
                 'profile_heading' => ['value' => $source->profile_heading, 'html' => false],
@@ -673,6 +674,7 @@ class Job implements \TobiasKrais\D2UHelper\ITranslationHelper, \TobiasKrais\D2U
 
         $this->name = $translated['name'];
         $this->prolog = $translated['prolog'];
+        $this->summary = $translated['summary'];
         $this->tasks_heading = $translated['tasks_heading'];
         $this->tasks_text = $translated['tasks_text'];
         $this->profile_heading = $translated['profile_heading'];
@@ -762,6 +764,7 @@ class Job implements \TobiasKrais\D2UHelper\ITranslationHelper, \TobiasKrais\D2U
                         .'clang_id = :clang_id, '
                         .'name = :name, '
                         .'prolog = :prolog, '
+                        .'summary = :summary, '
                         .'tasks_heading = :tasks_heading, '
                         .'tasks_text = :tasks_text, '
                         .'profile_heading = :profile_heading, '
@@ -776,6 +779,7 @@ class Job implements \TobiasKrais\D2UHelper\ITranslationHelper, \TobiasKrais\D2U
                     ':clang_id' => $this->clang_id,
                     ':name' => $this->name,
                     ':prolog' => $this->prolog,
+                    ':summary' => $this->summary,
                     ':tasks_heading' => $this->tasks_heading,
                     ':tasks_text' => $this->tasks_text,
                     ':profile_heading' => $this->profile_heading,
@@ -789,9 +793,7 @@ class Job implements \TobiasKrais\D2UHelper\ITranslationHelper, \TobiasKrais\D2U
                     $query .= ', updateuser = :updateuser ';
                     $params[':updateuser'] = rex::getUser()->getLogin();
                 } else {
-                    $query .= ', hr4you_lead_in = :hr4you_lead_in '
-                            .", updateuser = 'hr4you_autoimport' ";
-                    $params[':hr4you_lead_in'] = $this->hr4you_lead_in;
+                    $query .= ", updateuser = 'hr4you_autoimport' ";
                 }
                 $result = rex_sql::factory();
                 $result->setQuery($query, $params);
