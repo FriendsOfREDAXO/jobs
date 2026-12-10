@@ -201,9 +201,9 @@ if (rex::isBackend()) {
 
             echo $yform->getForm();
         } else {
-            if ('' !== $job->hr4you_lead_in) {
+            if ('' !== $job->summary) {
                 echo '<br>';
-                echo $job->hr4you_lead_in;
+                echo $job->summary;
             }
             if ('' !== $job->tasks_heading) {
                 echo '<h3>'. rex_escape($job->tasks_heading) .'</h3>';
