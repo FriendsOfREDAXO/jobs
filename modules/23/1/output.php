@@ -163,26 +163,60 @@ if (rex::isBackend()) {
 					validate|empty|phone|'. \Sprog\Wildcard::get('d2u_helper_module_form_validate_phone', $job->clang_id) .'
 					validate|empty|email|'. \Sprog\Wildcard::get('d2u_helper_module_form_validate_email', $job->clang_id) .'
 					validate|type|email|email|'. \Sprog\Wildcard::get('d2u_helper_module_form_validate_email', $job->clang_id) .'
-					validate|empty|privacy_policy_accepted|'. \Sprog\Wildcard::get('d2u_helper_module_form_validate_privacy_policy', $job->clang_id) .'
-
-					action|tpl2email|jobs_thanks_application|email
-					action|tpl2email|jobs_application|'. rex_config::get('jobs', 'email');
+					validate|empty|privacy_policy_accepted|'. \Sprog\Wildcard::get('d2u_helper_module_form_validate_privacy_policy', $job->clang_id);
 
             $yform->setFormData(trim($form_data));
-			$upload_config = [
-				'sizes' => ['min' => 100, 'max' => 100000],
-				'allowed_extensions' => ['pdf', 'odt', 'doc', 'docx', 'zip'],
-				'messages' => [
-					'min_error' => \Sprog\Wildcard::get('jobs_module_attachment_min_error_msg', $job->clang_id),
-					'max_error' => \Sprog\Wildcard::get('jobs_module_attachment_max_error_msg', $job->clang_id),
-					'type_error' => \Sprog\Wildcard::get('jobs_module_attachment_type_error_msg', $job->clang_id),
-					'empty_error' => \Sprog\Wildcard::get('jobs_module_attachment_empty_error_msg', $job->clang_id),
-					'delete_file' => \Sprog\Wildcard::get('jobs_module_attachment_delete_file_msg', $job->clang_id),
-					'system_error' => \Sprog\Wildcard::get('jobs_module_attachment_system_error_msg', $job->clang_id)
-				]
-			];
-			$yform->setValueField('upload', ['upload', \Sprog\Wildcard::get('jobs_module_attachment', $job->clang_id), 'config' => json_encode($upload_config)]);
-			$yform->setValueField('php', ['php_attach', \Sprog\Wildcard::get('jobs_module_attachment', $job->clang_id), '<?php if (isset($this->params["value_pool"]["files"])) { $this->params["value_pool"]["email_attachments"] = $this->params["value_pool"]["files"]; } ?>']);
+			if (rex_addon::get('uppy')->isAvailable()) {
+				// Multi-file upload via the Uppy addon. Files are stored only
+				// temporarily in redaxo/data (outside the media pool and not reachable
+				// over the web), attached to the application mails and then deleted
+				// again right after sending (callback below, post phase).
+				echo \FriendsOfRedaxo\Uppy\Utils::init();
+				$jobs_upload_dir = rex_path::data('jobs_applications_tmp');
+				$jobs_upload_rel = ltrim(str_replace(rex_path::base(), '', $jobs_upload_dir), '/');
+				$yform->setValueField('uppy_uploader', [
+					'application_files',
+					\Sprog\Wildcard::get('jobs_module_attachment', $job->clang_id),
+					0, // category_id (unused, upload_folder disables the media pool)
+					$jobs_upload_rel, // upload_folder relative to the REDAXO root
+					10, // max_files
+					30, // max_filesize in MB
+					'.pdf,.odt,.doc,.docx,.zip',
+				]);
+				$yform->setActionField('uppy2email', ['application_files', 'attachments']);
+				$yform->setActionField('tpl2email', ['jobs_thanks_application', 'email']);
+				$yform->setActionField('tpl2email', ['jobs_application', rex_config::get('jobs', 'email')]);
+				$yform->setActionField('callback', [static function ($action) use ($jobs_upload_dir): void {
+					$value = (string) ($action->params['value_pool']['email']['application_files'] ?? '');
+					foreach (array_filter(array_map('trim', explode(',', $value))) as $filename) {
+						$filename = basename(str_replace(["\0", '\\'], ['', '/'], $filename));
+						if ('' === $filename || str_starts_with($filename, '.')) {
+							continue;
+						}
+						$path = rtrim($jobs_upload_dir, '/') .'/'. $filename;
+						if (is_file($path)) {
+							@unlink($path);
+						}
+					}
+				}, 'post']);
+			} else {
+				$upload_config = [
+					'sizes' => ['min' => 100, 'max' => 100000],
+					'allowed_extensions' => ['pdf', 'odt', 'doc', 'docx', 'zip'],
+					'messages' => [
+						'min_error' => \Sprog\Wildcard::get('jobs_module_attachment_min_error_msg', $job->clang_id),
+						'max_error' => \Sprog\Wildcard::get('jobs_module_attachment_max_error_msg', $job->clang_id),
+						'type_error' => \Sprog\Wildcard::get('jobs_module_attachment_type_error_msg', $job->clang_id),
+						'empty_error' => \Sprog\Wildcard::get('jobs_module_attachment_empty_error_msg', $job->clang_id),
+						'delete_file' => \Sprog\Wildcard::get('jobs_module_attachment_delete_file_msg', $job->clang_id),
+						'system_error' => \Sprog\Wildcard::get('jobs_module_attachment_system_error_msg', $job->clang_id)
+					]
+				];
+				$yform->setValueField('upload', ['upload', \Sprog\Wildcard::get('jobs_module_attachment', $job->clang_id), 'config' => json_encode($upload_config)]);
+				$yform->setValueField('php', ['php_attach', \Sprog\Wildcard::get('jobs_module_attachment', $job->clang_id), '<?php if (isset($this->params["value_pool"]["files"])) { $this->params["value_pool"]["email_attachments"] = $this->params["value_pool"]["files"]; } ?>']);
+				$yform->setActionField('tpl2email', ['jobs_thanks_application', 'email']);
+				$yform->setActionField('tpl2email', ['jobs_application', rex_config::get('jobs', 'email')]);
+			}
 
 			$yform->setValueField('checkbox', ['privacy_policy_accepted', \Sprog\Wildcard::get('d2u_helper_module_form_privacy_policy', $job->clang_id), '0']);
 			$yform->setValidateField('empty', ['privacy_policy_accepted', \Sprog\Wildcard::get('d2u_helper_module_form_validate_privacy_policy', $job->clang_id)]);
