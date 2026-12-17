@@ -18,13 +18,13 @@ class Module
         $modules = [];
         $modules[] = new \TobiasKrais\D2UHelper\Module('23-1',
             'Stellenmarkt - Stellenanzeigen (BS4, deprecated)',
-            19);
+            20);
         $modules[] = new \TobiasKrais\D2UHelper\Module('23-2',
             'Stellenmarkt - Kategorien (BS4, deprecated)',
             5);
         $modules[] = new \TobiasKrais\D2UHelper\Module('23-3',
             'Stellenmarkt - Stellenanzeigen (BS5)',
-            4);
+            5);
         $modules[] = new \TobiasKrais\D2UHelper\Module('23-4',
             'Stellenmarkt - Kategorien (BS5)',
             3);

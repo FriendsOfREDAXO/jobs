@@ -1,6 +1,10 @@
 <?php
 ?>
 <h2>Changelog</h2>
+<p>1.4.1:</p>
+<ul>
+	<li>Module 23-1 (BS4) und 23-3 (BS5, Stellenanzeigen): Das Bewerbungsformular gibt die Sprache des Stellenangebots an das Uppy-Upload-Widget weiter (per <code>locale</code>-Option), sodass das Upload-Feld auch bei abweichender <code>target_clang</code> (z. B. niederländische Stelle auf deutscher Seite) in der Stellensprache erscheint. Ohne Wirkung bei älterem Uppy; die mehrsprachige Oberfläche benötigt uppy &gt;= 2.12.0.</li>
+</ul>
 <p>1.4.0:</p>
 <ul>
 	<li>Neu: KI-Übersetzung in der Übersetzungshilfe von d2u_helper. Ist das Addon <code>ai_platform</code> installiert und ein Standard-Textprofil konfiguriert, lassen sich fehlende oder zu aktualisierende Übersetzungen von Stellenangeboten (Name, Prolog, Aufgaben, Profil, Angebot) und Kategorien direkt in der Übersetzungshilfe automatisch übersetzen (einzeln oder alle auf einmal). Dazu implementieren <code>Job</code> und <code>Category</code> das neue Interface <code>TobiasKrais\D2UHelper\ITranslateable</code> und die <code>boot.php</code> beantwortet den Extension Point <code>D2U_HELPER_TRANSLATE_OBJECT</code>.</li>
