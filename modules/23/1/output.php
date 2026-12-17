@@ -174,6 +174,7 @@ if (rex::isBackend()) {
 				echo \FriendsOfRedaxo\Uppy\Utils::init();
 				$jobs_upload_dir = rex_path::data('jobs_applications_tmp');
 				$jobs_upload_rel = ltrim(str_replace(rex_path::base(), '', $jobs_upload_dir), '/');
+				$jobs_upload_locale = rex_clang::get($job->clang_id) instanceof rex_clang ? rex_clang::get($job->clang_id)->getCode() : '';
 				$yform->setValueField('uppy_uploader', [
 					'application_files',
 					\Sprog\Wildcard::get('jobs_module_attachment', $job->clang_id),
@@ -182,6 +183,12 @@ if (rex::isBackend()) {
 					10, // max_files
 					30, // max_filesize in MB
 					'.pdf,.odt,.doc,.docx,.zip',
+					'', // enable_webcam
+					'', // enable_image_editor
+					'', // allow_mediapool
+					'', // show_file_access
+					'', // file_access_mode
+					$jobs_upload_locale, // locale: use the job language (handles target_clang)
 				]);
 				$yform->setActionField('uppy2email', ['application_files', 'attachments']);
 				$yform->setActionField('tpl2email', ['jobs_thanks_application', 'email']);
