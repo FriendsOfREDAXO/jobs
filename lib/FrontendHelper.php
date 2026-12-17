@@ -98,7 +98,7 @@ class FrontendHelper
             $breadcrumbs[] = '<a href="' . rex_escape($category->getUrl()) . '">' . rex_escape($category->name) . '</a>';
         }
         if ($job instanceof Job && '' !== $job->name) {
-            $job_url = $job->clang_id === rex_clang::getCurrentId() ? $job->getUrl() : rex_getUrl('', '', ['job_id' => $job->job_id, 'target_clang' => $job->clang_id]);
+            $job_url = $job->clang_id === rex_clang::getCurrentId() ? $job->getUrl() : rex_getUrl('', '', ['job_id' => $job->job_id, 'target_clang' => $job->clang_id], '&');
             $breadcrumbs[] = '<a href="' . rex_escape($job_url) . '">' . rex_escape($job->name) . '</a>';
         }
 
